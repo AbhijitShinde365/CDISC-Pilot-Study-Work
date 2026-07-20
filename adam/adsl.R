@@ -22,17 +22,16 @@ rm(list = ls())
 # Clear the console screen
 cat("\014")
 
-
 #install.packages("admiral")
 #install.packages("dplyr")
-
 
 # Load required libraries
 library(haven)
 library(dplyr)
 library(lubridate)
 library(stringr)
-
+library(lubridate)
+library(xportr)
 #Check for working directory
 getwd()
 
@@ -60,5 +59,30 @@ dm <- sdtm_data$dm
 adsl <- dm %>%
   dplyr::select(-DOMAIN)
 
-adsl <- dm %>%
+## Derivation for treatment variables
+
+adsl <- dm %>% 
   dplyr::mutate(TRT01P = ARM, TRT01A = ACTARM)
+
+adsl <- adsl %>%
+  dplyr::mutate(TRT01AN = case_when(
+    TRT01A == "Placebo"     ~ 0,
+    TRT01A == "Xanomeline Low Dose" ~ 54,
+    TRT01A == "Xanomeline High Dose" ~ 81,
+    TRUE                    ~ NA_real_ # Handles any unexpected values
+  ),
+  TRT01PN = case_when(
+    TRT01P == "Placebo"     ~ 0,
+    TRT01P == "Xanomeline Low Dose" ~ 54,
+    TRT01P == "Xanomeline High Dose" ~ 81,
+    TRUE                    ~ NA_real_ # Handles any unexpected values
+  ))
+
+#Derivation of treatment start/end date/time
+
+sv <- sdtm_data$sv
+SDTMSV <- sv %>% filter(VISITNUM==3) %>% mutate(TRTSDT = as.Date(SVSTDTC))
+
+df_final <- sv %>%
+  mutate(TRTSDT = ymd(SVSTDTC))
+
