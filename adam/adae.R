@@ -72,5 +72,3 @@ adae <- ae %>%
     reference_date = TRTSDT,
     source_vars = exprs(ASTDT, AENDT)
   )
-
-data("ae")
