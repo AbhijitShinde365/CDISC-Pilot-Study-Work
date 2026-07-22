@@ -36,8 +36,6 @@ library(lubridate) # Work around dates
 library(xportr) # Exporting xpt
 library(fmtr) #Format creation
 QCDATA <- read_xpt("data/qc/adsl.xpt")
-#Check for working directory
-getwd()
 
 #Set necessary path
 sdtm_path <- "./sdtm/"
